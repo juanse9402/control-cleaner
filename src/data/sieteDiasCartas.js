@@ -8,7 +8,7 @@ export const SIETE_DIAS_CARTAS = [
     title: 'Las dos de la tarde',
     envelopeQuote: 'TodavÃ­a me pongo contento cuando sÃ© que voy a verte.',
     emoji: 'â˜•',
-    songUrl: 'https://www.youtube.com/watch?v=v3-9eDFDAFw',
+    songUrl: 'https://www.youtube.com/watch?v=b3GyAtcoogc',
     paragraphs: [
       'Gina:',
       'Â¿Sabes quÃ© tienen las dos de la tarde que las hacen tan especiales para mÃ­?',
@@ -31,7 +31,7 @@ export const SIETE_DIAS_CARTAS = [
     title: 'Nuestro rincÃ³n, Las Palmas',
     envelopeQuote: 'Las Palmas siempre tiene sitio para otro abrazo nuestro.',
     emoji: 'ðŸŒ…',
-    songUrl: 'https://www.youtube.com/watch?v=7XPmRUp_Yf4',
+    songUrl: 'https://www.youtube.com/watch?v=1Jw_mhoCiFY',
     paragraphs: [
       'Hoy mis pasos me llevan por paisajes preciosos, pero hay un lugar al que mi imaginaciÃ³n vuelve una y otra vez: nuestro mirador, Las Palmas.',
       'Ese rincÃ³n que bautizamos nosotros, donde parece que el mundo baja el volumen y todo se vuelve mÃ¡s sencillo.',
@@ -53,7 +53,7 @@ export const SIETE_DIAS_CARTAS = [
     title: 'TÃº, mi cielo favorito',
     envelopeQuote: 'El cielo es inmenso, pero mis ojos siempre te buscan.',
     emoji: 'ðŸŒ™',
-    songUrl: 'https://www.youtube.com/watch?v=b3GyAtcoogc',
+    songUrl: 'https://www.youtube.com/watch?v=flr8vDQ9Wuc',
     paragraphs: [
       'Gina:',
       'Hoy quiero dedicarte esta carta al cielo. A la luna, las estrellas, los atardeceres y aquel mirador de Montblanc desde el que contemplamos el eclipse.',
@@ -78,7 +78,7 @@ export const SIETE_DIAS_CARTAS = [
     title: 'Mi lugar favorito eres tÃº',
     envelopeQuote: 'Si pudiera elegir dÃ³nde descansar, elegirÃ­a tus brazos.',
     emoji: 'ðŸ¤',
-    songUrl: 'https://www.youtube.com/watch?v=1Jw_mhoCiFY',
+    songUrl: 'https://www.youtube.com/watch?v=v3-9eDFDAFw',
     paragraphs: [
       'Hay una sensaciÃ³n que me encanta y que seguramente tÃº conoces muy bien: tenerte tumbada sobre mi pecho.',
       'Cuando te acomodas, te relajas, cierras los ojos o simplemente te quedas tranquila entre mis brazos, siento una paz difÃ­cil de explicar.',
@@ -124,7 +124,7 @@ export const SIETE_DIAS_CARTAS = [
     title: 'Todos los caminos contigo',
     envelopeQuote: 'Quiero que nos queden tantos kilÃ³metros como sueÃ±os.',
     emoji: 'ðŸ§­',
-    songUrl: 'https://www.youtube.com/watch?v=flr8vDQ9Wuc',
+    songUrl: 'https://www.youtube.com/watch?v=Sn7fZS7XAwA',
     paragraphs: [
       'Hoy estoy haciendo el Camino de Santiago y no puedo evitar pensar en todos los kilÃ³metros que me gustarÃ­a explorar contigo.',
       'Me imagino nuestras escapadas, las rutas improvisadas, las carreteras que no conocemos, los paisajes que nos esperan y esas ganas de parar en cualquier sitio bonito para disfrutar un ratito mÃ¡s.',
@@ -147,7 +147,7 @@ export const SIETE_DIAS_CARTAS = [
     title: 'Una vida de nosotros',
     envelopeQuote: 'No sueÃ±o solamente con momentos contigo; sueÃ±o con una vida contigo.',
     emoji: 'âœ¨',
-    songUrl: 'https://www.youtube.com/watch?v=Sn7fZS7XAwA',
+    songUrl: 'https://www.youtube.com/watch?v=7XPmRUp_Yf4',
     paragraphs: [
       'Gina:',
       'Hoy termina mi Camino, pero mientras he recorrido estos kilÃ³metros no he dejado de imaginar todos los caminos que me encantarÃ­a recorrer contigo.',
