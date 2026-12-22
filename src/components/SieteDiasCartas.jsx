@@ -11,12 +11,50 @@ import {
   ChevronUp,
   ChevronLeft,
   ChevronRight,
-  Check
+  Check,
+  Volume2,
+  VolumeX,
+  Music
 } from 'lucide-react';
 import { SIETE_DIAS_CARTAS } from '../data/sieteDiasCartas';
 import sieteDiasBanner from '../assets/siete-dias-banner.jpg';
 
 const READ_STORAGE_KEY = 'gina_siete_dias_read_ids';
+const SOUND_STORAGE_KEY = 'gina_siete_dias_sound_on';
+
+// Converts a YouTube / Spotify share link into an embeddable player URL
+function getEmbedInfo(link) {
+  if (!link || !link.trim()) return null;
+  try {
+    const url = new URL(link.trim());
+    const host = url.hostname.replace(/^www\.|^m\.|^music\./, '');
+
+    if (host === 'youtu.be' || host === 'youtube.com') {
+      let id = null;
+      if (host === 'youtu.be') id = url.pathname.slice(1).split('/')[0];
+      else if (url.searchParams.get('v')) id = url.searchParams.get('v');
+      else {
+        const m = url.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/);
+        if (m) id = m[1];
+      }
+      if (!id) return null;
+      const start = parseInt(url.searchParams.get('t') || '0', 10) || 0;
+      return {
+        type: 'youtube',
+        src: `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&loop=1&playlist=${id}&rel=0${start ? `&start=${start}` : ''}`
+      };
+    }
+
+    if (host === 'open.spotify.com') {
+      const m = url.pathname.match(/\/(track|album|playlist|episode)\/([^/?]+)/);
+      if (!m) return null;
+      return { type: 'spotify', src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator` };
+    }
+  } catch (e) {
+    console.warn('Enlace de canción no válido:', link, e);
+  }
+  return null;
+}
 
 function getLocalTodayIso(now) {
   const year = now.getFullYear();
@@ -59,10 +97,38 @@ function getCountdownLabel(letter, now) {
 
 export default function SieteDiasCartas() {
   const [now, setNow] = useState(() => new Date());
+
+  // DEV-ONLY one-time preview: ?previewCarta=25 opens that letter once (never works in production build)
+  const [previewId, setPreviewId] = useState(() => {
+    if (!import.meta.env.DEV) return null;
+    const day = new URLSearchParams(window.location.search).get('previewCarta');
+    const found = SIETE_DIAS_CARTAS.find((c) => String(c.day) === day);
+    return found ? found.id : null;
+  });
+
+  const canOpen = (letter) =>
+    !!letter && (isLetterUnlocked(letter, now) || letter.id === previewId);
   const [isExpanded, setIsExpanded] = useState(true);
-  const [openedLetterId, setOpenedLetterId] = useState(null);
+  const [openedLetterId, setOpenedLetterId] = useState(() => previewId);
   const [shakingId, setShakingId] = useState(null);
   const [lockedNotice, setLockedNotice] = useState('');
+
+  // Sound preference (persisted). Default OFF for discretion until she turns it on.
+  const [soundOn, setSoundOn] = useState(() => {
+    try {
+      return localStorage.getItem(SOUND_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SOUND_STORAGE_KEY, String(soundOn));
+    } catch {
+      /* ignore */
+    }
+  }, [soundOn]);
 
   const [readIds, setReadIds] = useState(() => {
     try {
@@ -73,6 +139,21 @@ export default function SieteDiasCartas() {
     }
     return [];
   });
+
+  // Remove preview param from URL so a reload does not reopen it
+  useEffect(() => {
+    if (previewId) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('previewCarta');
+      window.history.replaceState({}, '', url.toString());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const closeLetter = () => {
+    setOpenedLetterId(null);
+    setPreviewId(null); // one-time preview: seal it again on close
+  };
 
   // Refresh clock every 30s so letters unlock automatically at midnight
   useEffect(() => {
@@ -104,9 +185,9 @@ export default function SieteDiasCartas() {
   const openedLetter = useMemo(() => {
     if (!openedLetterId) return null;
     const found = SIETE_DIAS_CARTAS.find((c) => c.id === openedLetterId);
-    if (!found || !isLetterUnlocked(found, now)) return null;
+    if (!found || !canOpen(found)) return null;
     return found;
-  }, [openedLetterId, now]);
+  }, [openedLetterId, now, previewId]);
 
   const openedIndex = useMemo(() => {
     if (!openedLetter) return -1;
@@ -185,6 +266,53 @@ export default function SieteDiasCartas() {
       <p className="relative z-10 text-[11px] text-gray-600 leading-relaxed text-center -mt-1">
         Una carta sellada para cada día. Cada sobre se abre únicamente cuando llega su fecha. 💌
       </p>
+
+      {/* SOUND WARNING + TOGGLE */}
+      <div
+        className={`relative z-10 rounded-2xl p-3 border flex items-center gap-3 transition-all ${
+          soundOn
+            ? 'bg-amber-100/90 border-amber-300 text-amber-950'
+            : 'bg-white/80 border-rose-200/80 text-gray-700'
+        }`}
+      >
+        <div
+          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+            soundOn ? 'bg-amber-500 text-white animate-pulse' : 'bg-gray-100 text-gray-500'
+          }`}
+        >
+          {soundOn ? <Volume2 className="w-4.5 h-4.5" /> : <VolumeX className="w-4.5 h-4.5" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-extrabold leading-tight">
+            🎵 ¡Cuidado! Las cartas tienen sonido
+          </p>
+          <p className="text-[10.5px] leading-snug opacity-80 mt-0.5">
+            {soundOn
+              ? 'La música sonará al abrir una carta. Si es tarde o estás a escondidas, ponlas en silencio.'
+              : 'Modo silencio activado: las cartas se abrirán sin música. Actívalo cuando estés tranquila.'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSoundOn((prev) => !prev)}
+          className={`shrink-0 text-[11px] font-extrabold px-3 py-2 rounded-xl border shadow-2xs transition-all active:scale-95 flex items-center gap-1 ${
+            soundOn
+              ? 'bg-white text-amber-900 border-amber-300 hover:bg-amber-50'
+              : 'bg-gradient-to-r from-rose-500 to-amber-500 text-white border-transparent hover:from-rose-600 hover:to-amber-600'
+          }`}
+          aria-pressed={soundOn}
+        >
+          {soundOn ? (
+            <>
+              <VolumeX className="w-3.5 h-3.5" /> Silenciar
+            </>
+          ) : (
+            <>
+              <Volume2 className="w-3.5 h-3.5" /> Activar
+            </>
+          )}
+        </button>
+      </div>
 
       {/* Progress + Next Unlock Banner */}
       <div className="relative z-10 bg-white/75 backdrop-blur-xs border border-rose-200/70 rounded-2xl p-3 space-y-2">
@@ -365,10 +493,10 @@ export default function SieteDiasCartas() {
       )}
 
       {/* LETTER READER MODAL — Only ever renders if the letter is genuinely unlocked */}
-      {openedLetter && isLetterUnlocked(openedLetter, now) && (
+      {openedLetter && canOpen(openedLetter) && (
         <div
           className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 animate-in fade-in"
-          onClick={() => setOpenedLetterId(null)}
+          onClick={closeLetter}
         >
           <div
             className="bg-[#fffdf8] rounded-3xl max-w-md w-full max-h-[88vh] flex flex-col shadow-2xl border-2 border-amber-200/90 overflow-hidden relative"
@@ -390,7 +518,7 @@ export default function SieteDiasCartas() {
 
               <button
                 type="button"
-                onClick={() => setOpenedLetterId(null)}
+                onClick={closeLetter}
                 className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-amber-100/70 rounded-full transition-colors shrink-0"
                 aria-label="Cerrar carta"
               >
@@ -405,6 +533,50 @@ export default function SieteDiasCartas() {
                 alt="Siete días, infinitas ganas de nosotros"
                 className="w-full h-auto rounded-2xl shadow-sm border border-amber-200/80 select-none"
               />
+
+              {/* MUSIC PLAYER (only if letter has a song) */}
+              {getEmbedInfo(openedLetter.songUrl) && (
+                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-2.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                      <Music className="w-3.5 h-3.5 text-rose-500" />
+                      {soundOn ? 'Nuestra canción para esta carta' : 'Esta carta tiene canción 🎵'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSoundOn((prev) => !prev)}
+                      className={`text-[11px] font-extrabold px-2.5 py-1 rounded-lg border flex items-center gap-1 transition-all active:scale-95 ${
+                        soundOn
+                          ? 'bg-white text-amber-900 border-amber-300'
+                          : 'bg-rose-500 text-white border-rose-500'
+                      }`}
+                    >
+                      {soundOn ? (
+                        <>
+                          <VolumeX className="w-3.5 h-3.5" /> Silenciar
+                        </>
+                      ) : (
+                        <>
+                          <Volume2 className="w-3.5 h-3.5" /> Escuchar
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {soundOn && (
+                    <iframe
+                      key={openedLetter.id}
+                      src={getEmbedInfo(openedLetter.songUrl).src}
+                      title={`Canción — ${openedLetter.title}`}
+                      className={`w-full rounded-xl border-0 ${
+                        getEmbedInfo(openedLetter.songUrl).type === 'spotify' ? 'h-[80px]' : 'aspect-video'
+                      }`}
+                      allow="autoplay; encrypted-media; clipboard-write; picture-in-picture"
+                      loading="eager"
+                    />
+                  )}
+                </div>
+              )}
 
               {/* Handwritten Envelope Quote Epigraph */}
               <div className="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5 text-center shadow-inner">
@@ -466,7 +638,7 @@ export default function SieteDiasCartas() {
 
               <button
                 type="button"
-                onClick={() => setOpenedLetterId(null)}
+                onClick={closeLetter}
                 className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white text-xs font-extrabold shadow-sm transition-all active:scale-[0.98]"
               >
                 Guardar en el corazón ♡
