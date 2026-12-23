@@ -480,18 +480,20 @@ export default function SieteDiasCartas() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider text-red-700 bg-red-100/90 px-2 py-0.5 rounded-full border border-red-200 mb-1">
-                          Especial Navidad
+                          {unlocked ? 'Especial Navidad' : 'Sorpresa secreta'}
                         </span>
                         <h4
                           className={`text-xs sm:text-sm font-extrabold flex items-center gap-1.5 ${
                             unlocked ? 'text-gray-900' : 'text-gray-700'
                           }`}
                         >
-                          <span>{gift.emoji}</span>
-                          <span className="truncate">{gift.title}</span>
+                          <span>{unlocked ? gift.emoji : '🔒'}</span>
+                          <span className="truncate">
+                            {unlocked ? gift.title : 'Carta secreta'}
+                          </span>
                         </h4>
                         <span className="text-[10px] text-gray-500 font-medium">
-                          {gift.dateLabel}
+                          {unlocked ? gift.dateLabel : 'Solo se abre con la clave'}
                         </span>
                       </div>
 
@@ -519,14 +521,16 @@ export default function SieteDiasCartas() {
                       className={`rounded-xl px-3 py-1.5 border ${
                         unlocked
                           ? 'bg-amber-50/85 border-amber-200 text-amber-950'
-                          : 'bg-white/80 border-amber-200/70 text-stone-600'
+                          : 'bg-white/80 border-amber-200/70 text-stone-500 italic'
                       }`}
                     >
                       <p
                         className="text-base sm:text-[17px] leading-snug"
                         style={{ fontFamily: 'var(--font-handwriting)' }}
                       >
-                        «{gift.envelopeQuote}»
+                        {unlocked
+                          ? `«${gift.envelopeQuote}»`
+                          : 'Una sorpresa guardada con cariño… solo se revela al poner la clave. ✨'}
                       </p>
                     </div>
                   </div>
@@ -669,10 +673,10 @@ export default function SieteDiasCartas() {
 
             <div className="space-y-1">
               <h3 className="text-base font-extrabold text-gray-900">
-                {passcodeModalLetter.title}
+                Carta secreta
               </h3>
               <p className="text-xs text-gray-600">
-                Introduce la clave de 4 dígitos para abrir tu regalo.
+                Introduce la clave de 4 dígitos para descubrir esta sorpresa.
               </p>
             </div>
 
