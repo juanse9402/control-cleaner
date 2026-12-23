@@ -10,7 +10,7 @@ export const CARTA_REGALO_NAVIDAD = {
   envelopeQuote:
     'Ojalá esta cámara consiga guardar en fotografías todo eso que a veces mis palabras no alcanzan a explicarte: lo bonito que es compartir la vida contigo.',
   emoji: '📸',
-  songUrl: '',
+  songUrl: 'https://youtu.be/NKjCesqQLG0',
   paragraphs: [
     'Quiero regalarte esta cámara porque me encantaría que pudieras guardar un poquito de la magia que hay en cada momento bonito de tu vida.',
     'Que captures los atardeceres que te enamoran, los lugares que te hacen sonreír, esos cafés que tanto disfrutas, las pequeñas sorpresas, las miradas, las risas y todas esas cosas sencillas que, sin darnos cuenta, hacen que la vida sea tan especial.',
