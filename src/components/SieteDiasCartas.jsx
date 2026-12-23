@@ -593,6 +593,8 @@ export default function SieteDiasCartas() {
                 {openedLetter.paragraphs.map((paragraph, index) => {
                   const isGreeting = index === 0 && paragraph.trim().endsWith(':');
                   const isClosing = index === openedLetter.paragraphs.length - 1;
+                  const isBold = paragraph.startsWith('**') && paragraph.endsWith('**');
+                  const content = isBold ? paragraph.slice(2, -2) : paragraph;
                   return (
                     <p
                       key={index}
@@ -601,10 +603,12 @@ export default function SieteDiasCartas() {
                           ? 'font-bold text-rose-900 text-base'
                           : isClosing
                           ? 'font-semibold text-rose-900 pt-2 italic text-base'
+                          : isBold
+                          ? 'font-bold text-rose-900 bg-rose-50/70 border border-rose-200/70 rounded-xl px-3.5 py-2.5 text-center'
                           : ''
                       }
                     >
-                      {paragraph}
+                      {content}
                     </p>
                   );
                 })}

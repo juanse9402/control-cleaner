@@ -75,21 +75,20 @@ export const SIETE_DIAS_CARTAS = [
     dateIso: '2026-12-28',
     dateLabel: '28 de diciembre',
     shortDate: '28 DIC',
-    title: 'Mi lugar favorito eres tú',
-    envelopeQuote: 'Si pudiera elegir dónde descansar, elegiría tus brazos.',
+    title: 'Donde se unieron nuestros corazones',
+    envelopeQuote: 'Aquel eclipse unió algo más que nuestros labios: unió nuestros corazones.',
     emoji: '🤍',
     songUrl: 'https://www.youtube.com/watch?v=v3-9eDFDAFw',
     paragraphs: [
-      'Hay una sensación que me encanta y que seguramente tú conoces muy bien: tenerte tumbada sobre mi pecho.',
-      'Cuando te acomodas, te relajas, cierras los ojos o simplemente te quedas tranquila entre mis brazos, siento una paz difícil de explicar.',
-      'Me gusta acariciarte, abrazarte, sentir tu respiración y disfrutar de ese instante sin mirar el reloj.',
-      'No necesito grandes planes para imaginarme feliz. A veces pienso en lo bonito que sería compartir contigo las cosas más sencillas de la vida: despertarnos juntos, preparar el desayuno, hacerte un capuchino, preguntarte cómo has dormido, darte un beso antes de empezar el día y volver a abrazarte al terminarlo.',
-      'Me encanta montar en moto contigo, cogerte de la mano, sentirte cerca y compartir esos trayectos en los que hasta el camino más sencillo se convierte en una aventura.',
-      'Pero también sueño con algo tan cotidiano como llegar a casa, encontrarte allí, abrazarte por detrás mientras haces cualquier cosa y robarte un beso.',
-      'Quiero seguir descubriendo todas las formas de hacerte sentir querida, cuidada y especial.',
-      'Porque mi lugar favorito no tiene coordenadas ni aparece en ningún mapa.',
-      'Muchas veces es simplemente ese espacio entre tus brazos y los míos.',
-      'Te quiero muchísimo. ❤️'
+      'Hay lugares que tienen algo especial, pero hay otros que se vuelven inolvidables porque guardan una parte de nosotros. Para mí, ese lugar siempre será aquel mirador de Montblanc.',
+      'Y hoy, 28 de diciembre, cumplimos otro mes desde aquel día. No podía dejar pasar esta fecha sin dedicarle unas palabras, porque allí, mientras contemplábamos aquel eclipse, ocurrió algo que llevo muy dentro de mí. Entre aquel cielo que se oscurecía, las miradas, la cercanía y ese momento tan nuestro, terminamos de unir algo más que nuestros labios: también se abrazaron nuestros corazones.',
+      'A veces pienso en lo curioso que es el amor. Uno puede recorrer muchos lugares, contemplar paisajes increíbles y mirar miles de atardeceres, pero hay instantes en los que todo parece detenerse y sabes que estás exactamente donde quieres estar. Eso me pasa cuando recuerdo aquel mirador y, sobre todo, cuando estoy contigo.',
+      'Me encanta tenerte entre mis brazos, sentir cómo apoyas tu cabeza en mi pecho y cómo, poco a poco, encuentras esa tranquilidad que tanto me gusta darte. Me encanta cuando nos quedamos así, sin necesidad de hablar demasiado, disfrutando simplemente de estar juntos. También me encanta ir contigo en la moto, buscar tu mano y sentir que, por un momento, el mundo puede esperar.',
+      'Y si hay algo que deseo, es que sigamos sumando momentos así. Que nos queden muchos amaneceres, cafés, abrazos sin mirar el reloj, lugares por descubrir y noches en las que podamos quedarnos mirando la luna sin querer que termine el momento.',
+      'Porque sí, me encantaría una vida contigo. Una vida en la que no todo tenga que ser extraordinario para ser bonito, donde también encontremos felicidad en despertar juntos, preparar un café, compartir silencios y disfrutar de esas pequeñas cosas que, cuando se viven con la persona que quieres, se convierten en enormes.',
+      'Hoy, en nuestro día 28, quiero que sepas que aquel eclipse sigue brillando de una manera muy especial dentro de mí. Y que, si pudiera volver a ese mirador, volvería a buscar tus labios, a abrazarte y a elegir ese instante contigo una y mil veces.',
+      '**Feliz otro mes de aquel día en el que el cielo se oscureció por un momento, pero nuestros corazones encontraron todavía más luz.**',
+      'Te quiero, y me siguen quedando muchísimos cielos por mirar contigo. ❤️'
     ]
   },
   {
