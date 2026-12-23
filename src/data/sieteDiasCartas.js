@@ -1,3 +1,28 @@
+export const CARTA_REGALO_NAVIDAD = {
+  id: 'carta-regalo-navidad',
+  day: 25,
+  isGift: true,
+  passcode: '1511',
+  dateIso: '2026-12-25',
+  dateLabel: 'Regalo de Navidad',
+  shortDate: 'NAVIDAD',
+  title: 'Carta de tu regalo de Navidad',
+  envelopeQuote:
+    'Ojalá esta cámara consiga guardar en fotografías todo eso que a veces mis palabras no alcanzan a explicarte: lo bonito que es compartir la vida contigo.',
+  emoji: '📸',
+  songUrl: '',
+  paragraphs: [
+    'Quiero regalarte esta cámara porque me encantaría que pudieras guardar un poquito de la magia que hay en cada momento bonito de tu vida.',
+    'Que captures los atardeceres que te enamoran, los lugares que te hacen sonreír, esos cafés que tanto disfrutas, las pequeñas sorpresas, las miradas, las risas y todas esas cosas sencillas que, sin darnos cuenta, hacen que la vida sea tan especial.',
+    'Pero también quiero que, entre todas esas fotografías, haya muchos recuerdos nuestros. De esos momentos en los que una mirada lo dice todo, en los que un abrazo consigue detener el tiempo y en los que simplemente estar juntos hace que cualquier lugar sea especial.',
+    'Me gustaría que algún día puedas abrir esas fotografías, volver a mirar cada instante y sonreír al recordar lo bonito que es vivir, sentir y compartir.',
+    'Porque hay momentos que quisiera guardar para siempre, y muchos de ellos tienen tu sonrisa, tu mirada y un pedacito de nosotros.',
+    '**Que nunca te falten motivos para hacer una foto, lugares que descubrir, momentos que disfrutar y recuerdos bonitos que guardar.**',
+    'Y ojalá esta cámara tenga que revelar muchísimas fotografías de nosotros. ❤️',
+    '**Feliz Navidad.**'
+  ]
+};
+
 export const SIETE_DIAS_CARTAS = [
   {
     id: 'carta-25-dic',

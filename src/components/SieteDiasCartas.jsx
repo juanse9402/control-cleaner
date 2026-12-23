@@ -16,11 +16,14 @@ import {
   VolumeX,
   Music
 } from 'lucide-react';
-import { SIETE_DIAS_CARTAS } from '../data/sieteDiasCartas';
+import { SIETE_DIAS_CARTAS, CARTA_REGALO_NAVIDAD } from '../data/sieteDiasCartas';
 import sieteDiasBanner from '../assets/siete-dias-banner.jpg';
+
+const ALL_LETTERS = [CARTA_REGALO_NAVIDAD, ...SIETE_DIAS_CARTAS];
 
 const READ_STORAGE_KEY = 'gina_siete_dias_read_ids';
 const SOUND_STORAGE_KEY = 'gina_siete_dias_sound_on';
+const PASSCODE_UNLOCKED_KEY = 'gina_siete_dias_unlocked_passcode_ids';
 
 // Converts a YouTube / Spotify share link into an embeddable player URL
 function getEmbedInfo(link) {
@@ -98,16 +101,21 @@ function getCountdownLabel(letter, now) {
 export default function SieteDiasCartas() {
   const [now, setNow] = useState(() => new Date());
 
-  // DEV-ONLY one-time preview: ?previewCarta=25 opens that letter once (never works in production build)
+  // DEV-ONLY one-time preview: ?previewCarta=25 (or =navidad) opens that letter once (never works in production build)
   const [previewId, setPreviewId] = useState(() => {
     if (!import.meta.env.DEV) return null;
-    const day = new URLSearchParams(window.location.search).get('previewCarta');
-    const found = SIETE_DIAS_CARTAS.find((c) => String(c.day) === day);
+    const param = new URLSearchParams(window.location.search).get('previewCarta');
+    if (param === 'navidad' || param === 'regalo') return CARTA_REGALO_NAVIDAD.id;
+    const found = SIETE_DIAS_CARTAS.find((c) => String(c.day) === param);
     return found ? found.id : null;
   });
 
-  const canOpen = (letter) =>
-    !!letter && (isLetterUnlocked(letter, now) || letter.id === previewId);
+  const canOpen = (letter) => {
+    if (!letter) return false;
+    if (letter.id === previewId) return true;
+    if (letter.passcode) return isPasscodeUnlocked(letter);
+    return isLetterUnlocked(letter, now);
+  };
   const [isExpanded, setIsExpanded] = useState(true);
   const [openedLetterId, setOpenedLetterId] = useState(() => previewId);
   const [shakingId, setShakingId] = useState(null);
@@ -139,6 +147,35 @@ export default function SieteDiasCartas() {
     }
     return [];
   });
+
+  // Passcode-unlocked letters (e.g. Christmas gift letter with code)
+  const [passcodeUnlockedIds, setPasscodeUnlockedIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem(PASSCODE_UNLOCKED_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.warn('Error leyendo claves desbloqueadas:', e);
+    }
+    return [];
+  });
+  const [passcodeModalLetter, setPasscodeModalLetter] = useState(null);
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [passcodeError, setPasscodeError] = useState('');
+  const [passcodeShake, setPasscodeShake] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PASSCODE_UNLOCKED_KEY, JSON.stringify(passcodeUnlockedIds));
+    } catch (e) {
+      console.warn('Error guardando claves desbloqueadas:', e);
+    }
+  }, [passcodeUnlockedIds]);
+
+  const isPasscodeUnlocked = (letter) =>
+    !!letter && (!letter.passcode || passcodeUnlockedIds.includes(letter.id));
+
+  const isGiftReady = (letter) =>
+    !!letter && (letter.passcode ? isPasscodeUnlocked(letter) : isLetterUnlocked(letter, now));
 
   // Remove preview param from URL so a reload does not reopen it
   useEffect(() => {
@@ -184,10 +221,10 @@ export default function SieteDiasCartas() {
 
   const openedLetter = useMemo(() => {
     if (!openedLetterId) return null;
-    const found = SIETE_DIAS_CARTAS.find((c) => c.id === openedLetterId);
+    const found = ALL_LETTERS.find((c) => c.id === openedLetterId);
     if (!found || !canOpen(found)) return null;
     return found;
-  }, [openedLetterId, now, previewId]);
+  }, [openedLetterId, now, previewId, passcodeUnlockedIds]);
 
   const openedIndex = useMemo(() => {
     if (!openedLetter) return -1;
@@ -195,7 +232,15 @@ export default function SieteDiasCartas() {
   }, [openedLetter]);
 
   const handleCardClick = (letter) => {
-    if (!isLetterUnlocked(letter, now)) {
+    if (letter.passcode && !isPasscodeUnlocked(letter)) {
+      setLockedNotice('');
+      setPasscodeInput('');
+      setPasscodeError('');
+      setPasscodeModalLetter(letter);
+      return;
+    }
+
+    if (!letter.passcode && !isLetterUnlocked(letter, now)) {
       setShakingId(letter.id);
       const countdown = getCountdownLabel(letter, now);
       setLockedNotice(
@@ -209,6 +254,28 @@ export default function SieteDiasCartas() {
     setOpenedLetterId(letter.id);
     if (!readIds.includes(letter.id)) {
       setReadIds((prev) => [...prev, letter.id]);
+    }
+  };
+
+  const handlePasscodeSubmit = (e) => {
+    e.preventDefault();
+    if (!passcodeModalLetter) return;
+    if (passcodeInput.trim() === passcodeModalLetter.passcode) {
+      const target = passcodeModalLetter;
+      setPasscodeUnlockedIds((prev) =>
+        prev.includes(target.id) ? prev : [...prev, target.id]
+      );
+      setPasscodeModalLetter(null);
+      setPasscodeInput('');
+      setPasscodeError('');
+      setOpenedLetterId(target.id);
+      if (!readIds.includes(target.id)) {
+        setReadIds((prev) => [...prev, target.id]);
+      }
+    } else {
+      setPasscodeError('Esa no es la clave. Vuelve a intentarlo.');
+      setPasscodeShake(true);
+      setTimeout(() => setPasscodeShake(false), 480);
     }
   };
 
@@ -377,6 +444,97 @@ export default function SieteDiasCartas() {
       {/* Envelopes List */}
       {isExpanded && (
         <div className="relative z-10 space-y-2.5 animate-in fade-in">
+          {/* Special Christmas Gift Letter */}
+          {(() => {
+            const gift = CARTA_REGALO_NAVIDAD;
+            const unlocked = isGiftReady(gift);
+            const isRead = readIds.includes(gift.id);
+            const isShaking = shakingId === gift.id;
+
+            return (
+              <button
+                key={gift.id}
+                type="button"
+                onClick={() => handleCardClick(gift)}
+                className={`w-full text-left rounded-2xl p-3.5 sm:p-4 border-2 transition-all relative overflow-hidden group cursor-pointer active:scale-[0.99] ${
+                  isShaking ? 'animate-gentle-shake' : ''
+                } ${
+                  unlocked
+                    ? 'bg-gradient-to-r from-amber-50 via-white to-rose-50 border-amber-400 shadow-md hover:shadow-lg ring-2 ring-amber-300/60'
+                    : 'bg-gradient-to-r from-amber-50/80 via-white/85 to-rose-50/80 border-amber-300/90 hover:border-amber-400 shadow-xs hover:shadow-md'
+                }`}
+              >
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-400 via-amber-400 to-emerald-500" />
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`w-12 h-12 rounded-2xl flex flex-col items-center justify-center shrink-0 border shadow-inner transition-transform ${
+                      unlocked
+                        ? 'bg-gradient-to-br from-red-500 to-amber-500 text-white border-amber-300 group-hover:scale-105'
+                        : 'bg-amber-100/90 text-amber-700 border-amber-200 group-hover:scale-105'
+                    }`}
+                  >
+                    <span className="text-xl leading-none">🎁</span>
+                  </div>
+
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider text-red-700 bg-red-100/90 px-2 py-0.5 rounded-full border border-red-200 mb-1">
+                          Especial Navidad
+                        </span>
+                        <h4
+                          className={`text-xs sm:text-sm font-extrabold flex items-center gap-1.5 ${
+                            unlocked ? 'text-gray-900' : 'text-gray-700'
+                          }`}
+                        >
+                          <span>{gift.emoji}</span>
+                          <span className="truncate">{gift.title}</span>
+                        </h4>
+                        <span className="text-[10px] text-gray-500 font-medium">
+                          {gift.dateLabel}
+                        </span>
+                      </div>
+
+                      {unlocked ? (
+                        isRead ? (
+                          <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full border border-rose-200">
+                            <Check className="w-3 h-3" />
+                            Leída
+                          </span>
+                        ) : (
+                          <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-300">
+                            <MailOpen className="w-3 h-3" />
+                            Abrir
+                          </span>
+                        )
+                      ) : (
+                        <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-300">
+                          <Lock className="w-3 h-3 text-red-500" />
+                          Con clave
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className={`rounded-xl px-3 py-1.5 border ${
+                        unlocked
+                          ? 'bg-amber-50/85 border-amber-200 text-amber-950'
+                          : 'bg-white/80 border-amber-200/70 text-stone-600'
+                      }`}
+                    >
+                      <p
+                        className="text-base sm:text-[17px] leading-snug"
+                        style={{ fontFamily: 'var(--font-handwriting)' }}
+                      >
+                        «{gift.envelopeQuote}»
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })()}
+
           {SIETE_DIAS_CARTAS.map((letter) => {
             const unlocked = isLetterUnlocked(letter, now);
             const isToday = isLetterToday(letter, now);
@@ -489,6 +647,70 @@ export default function SieteDiasCartas() {
               </button>
             );
           })}
+        </div>
+      )}
+
+      {/* PASSCODE MODAL (for Christmas gift letter) */}
+      {passcodeModalLetter && (
+        <div
+          className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in"
+          onClick={() => setPasscodeModalLetter(null)}
+        >
+          <form
+            onSubmit={handlePasscodeSubmit}
+            onClick={(e) => e.stopPropagation()}
+            className={`bg-[#fffdf8] rounded-3xl max-w-xs w-full p-6 shadow-2xl border-2 border-amber-300/90 space-y-4 text-center ${
+              passcodeShake ? 'animate-gentle-shake' : ''
+            }`}
+          >
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-amber-500 text-white flex items-center justify-center mx-auto shadow-md text-2xl">
+              🎁
+            </div>
+
+            <div className="space-y-1">
+              <h3 className="text-base font-extrabold text-gray-900">
+                {passcodeModalLetter.title}
+              </h3>
+              <p className="text-xs text-gray-600">
+                Introduce la clave de 4 dígitos para abrir tu regalo.
+              </p>
+            </div>
+
+            <input
+              type="password"
+              inputMode="numeric"
+              autoFocus
+              maxLength={4}
+              value={passcodeInput}
+              onChange={(e) => {
+                setPasscodeInput(e.target.value.replace(/\D/g, '').slice(0, 4));
+                setPasscodeError('');
+              }}
+              placeholder="••••"
+              className="w-full p-3 bg-amber-50/70 border-2 border-amber-200 rounded-2xl text-center text-2xl tracking-[0.5em] font-bold text-rose-900 outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400"
+            />
+
+            {passcodeError && (
+              <p className="text-xs font-bold text-red-600">{passcodeError}</p>
+            )}
+
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setPasscodeModalLetter(null)}
+                className="flex-1 py-2.5 rounded-xl border border-amber-200 bg-white text-gray-700 text-xs font-bold hover:bg-amber-50 transition-all"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={passcodeInput.length < 4}
+                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-amber-500 hover:from-red-600 hover:to-amber-600 disabled:opacity-50 text-white text-xs font-extrabold shadow-sm transition-all"
+              >
+                Abrir regalo
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
